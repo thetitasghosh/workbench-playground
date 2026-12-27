@@ -1,0 +1,90 @@
+/* Studio Minimal 3-Palette System — Light & Dark Modes (Zero Orange/Yellow) */
+
+:root {
+  color-scheme: light;
+
+  /* Palette 1: Cool Studio Paper & Ink Neutrals (hue 245) */
+  --color-paper: oklch(97.5% 0.004 245);
+  --color-paper-2: oklch(99.6% 0.002 245);
+  --color-paper-3: oklch(94.2% 0.006 245);
+  --color-ink: oklch(17% 0.012 250);
+  --color-ink-2: oklch(34% 0.012 250);
+  --color-muted: oklch(46% 0.012 245);
+  --color-rule: oklch(87% 0.008 245);
+  --color-rule-2: oklch(78% 0.010 245);
+
+  /* Palette 2: Studio Cobalt Blue Primary Accent (hue 252) */
+  --color-accent: oklch(52% 0.19 252);
+  --color-accent-ink: oklch(98.5% 0.004 252);
+  --color-accent-soft: oklch(93% 0.035 252);
+  --color-focus: oklch(52% 0.19 252);
+
+  /* Palette 3: Slate Teal Pipeline Signal (hue 205) */
+  --color-cool: oklch(48% 0.11 205);
+  --color-cool-ink: oklch(98.5% 0.004 205);
+  --color-cool-soft: oklch(93% 0.025 205);
+
+  /* Functional Error Only */
+  --color-error: oklch(53% 0.20 22);
+  --color-error-soft: oklch(94% 0.035 22);
+
+  /* Typography */
+  --font-display: "Host Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-display);
+  --font-outlier: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+
+  /* Spacing & Radii */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+
+  --radius-card: 10px;
+  --radius-pill: 6px;
+  --radius-chip: 4px;
+  --rule-hair: 1px;
+  --shadow-card: 0 1px 2px oklch(20% 0.01 245 / 0.05);
+  --tracking-display: -0.025em;
+
+  /* Motion */
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Palette 1: Graphite Neutrals (hue 250) */
+  --color-paper: oklch(15.5% 0.008 250);
+  --color-paper-2: oklch(19.5% 0.009 250);
+  --color-paper-3: oklch(12.5% 0.007 250);
+  --color-ink: oklch(95% 0.005 250);
+  --color-ink-2: oklch(83% 0.008 250);
+  --color-muted: oklch(70% 0.010 250);
+  --color-rule: oklch(29% 0.010 250);
+  --color-rule-2: oklch(39% 0.012 250);
+
+  /* Palette 2: Studio Cobalt Blue Primary Accent (hue 252) */
+  --color-accent: oklch(68% 0.15 252);
+  --color-accent-ink: oklch(14% 0.03 252);
+  --color-accent-soft: oklch(27% 0.06 252);
+  --color-focus: oklch(72% 0.15 252);
+
+  /* Palette 3: Slate Teal Pipeline Signal (hue 205) */
+  --color-cool: oklch(75% 0.10 205);
+  --color-cool-ink: oklch(14% 0.03 205);
+  --color-cool-soft: oklch(26% 0.04 205);
+
+  /* Functional Error Only */
+  --color-error: oklch(70% 0.17 22);
+  --color-error-soft: oklch(25% 0.045 22);
+
+  --shadow-card: none;
+}
