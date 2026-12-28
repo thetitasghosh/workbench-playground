@@ -15,6 +15,7 @@ import {
   Trash2,
   Maximize2,
   AlertCircle,
+  FolderOpen,
 } from "lucide-react";
 import { ProviderId, CustomPayloadFormat } from "@/lib/ai-providers";
 import ProviderConfigFields from "./provider-config-fields";
@@ -78,6 +79,7 @@ interface CanvasNodesProps {
   onGenerateNode: (id: string) => void;
   onDownload: (url: string, suffix: string) => void;
   onOpenDetails?: (nodeId: string) => void;
+  onOpenPromptLibrary?: (nodeId: string, promptText: string) => void;
 }
 
 export default function CanvasNodes({
@@ -129,6 +131,7 @@ export default function CanvasNodes({
   onGenerateNode,
   onDownload,
   onOpenDetails,
+  onOpenPromptLibrary,
 }: CanvasNodesProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [nodeViews, setNodeViews] = useState<
@@ -274,9 +277,24 @@ export default function CanvasNodes({
                   <Separator />
 
                   <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="node-system-prompt">
-                      Orchestrator system prompt
-                    </Label>
+                    <div className="flex items-center justify-between gap-2">
+                      <Label htmlFor="node-system-prompt">
+                        Orchestrator system prompt
+                      </Label>
+                      {onOpenPromptLibrary && (
+                        <Button
+                          variant="ghost"
+                          size="xs"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenPromptLibrary(node.id, node.systemPrompt);
+                          }}
+                        >
+                          <FolderOpen className="size-3.5" aria-hidden="true" />
+                          Library
+                        </Button>
+                      )}
+                    </div>
                     <Textarea
                       id="node-system-prompt"
                       value={node.systemPrompt}
@@ -685,14 +703,31 @@ export default function CanvasNodes({
                       <Label htmlFor={`prompt-${node.id}`}>
                         Generation prompt
                       </Label>
-                      <Button
-                        variant="ghost"
-                        size="xs"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onCopyPrompt(node.customPrompt, node.id);
-                        }}
-                      >
+                      <div className="flex items-center gap-1">
+                        {onOpenPromptLibrary && (
+                          <Button
+                            variant="ghost"
+                            size="xs"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onOpenPromptLibrary(node.id, node.customPrompt);
+                            }}
+                          >
+                            <FolderOpen
+                              className="size-3.5"
+                              aria-hidden="true"
+                            />
+                            Library
+                          </Button>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="xs"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onCopyPrompt(node.customPrompt, node.id);
+                          }}
+                        >
                         {copiedNodeId === node.id ? (
                           <>
                             <Check
@@ -707,7 +742,8 @@ export default function CanvasNodes({
                             Copy
                           </>
                         )}
-                      </Button>
+                        </Button>
+                      </div>
                     </div>
                     <Textarea
                       id={`prompt-${node.id}`}

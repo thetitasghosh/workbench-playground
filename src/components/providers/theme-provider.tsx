@@ -8,6 +8,8 @@ import React, {
   useCallback,
 } from "react";
 
+import { STORAGE_KEYS } from "@/lib/storage-keys";
+
 export type ThemeMode = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
 
@@ -17,7 +19,7 @@ interface ThemeContextValue {
   setTheme: (theme: ThemeMode) => void;
 }
 
-const STORAGE_KEY = "catalog_canvas_theme";
+const STORAGE_KEY = STORAGE_KEYS.THEME;
 
 const ThemeContext = createContext<ThemeContextValue>({
   theme: "system",

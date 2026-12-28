@@ -9,8 +9,9 @@ import React, {
   useState,
 } from "react";
 import { ProviderId } from "@/lib/ai-providers";
+import { STORAGE_KEYS } from "@/lib/storage-keys";
 
-export const REQUEST_HISTORY_STORAGE_KEY = "workbench_request_history_v1";
+export const REQUEST_HISTORY_STORAGE_KEY = STORAGE_KEYS.REQUEST_HISTORY;
 const MAX_HISTORY_ENTRIES = 100;
 
 export interface RequestHistoryEntry {

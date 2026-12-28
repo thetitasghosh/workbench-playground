@@ -114,6 +114,74 @@
   animation: dash 1.5s linear infinite;
 }
 
+@keyframes wb-tile-pop {
+  0% {
+    opacity: 0.25;
+    transform: scale(0.82);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes wb-cobalt-glow {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes wb-bracket-lock {
+  0% {
+    opacity: 0;
+    transform: translate(6px, -6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+.wb-tile-1 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wb-tile-pop 650ms var(--ease-out) 0ms both;
+}
+
+.wb-tile-2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wb-tile-pop 650ms var(--ease-out) 120ms both;
+}
+
+.wb-tile-3 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wb-tile-pop 650ms var(--ease-out) 240ms both;
+}
+
+.wb-tile-cobalt {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    wb-tile-pop 600ms var(--ease-out) 340ms both,
+    wb-cobalt-glow 1100ms ease-in-out 550ms infinite;
+}
+
+.wb-bracket {
+  animation: wb-bracket-lock 480ms var(--ease-out) 420ms both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

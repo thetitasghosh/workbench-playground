@@ -6,6 +6,9 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { usePreferences } from "@/components/providers/preferences-provider";
 import { useUsageHistory } from "@/components/providers/usage-history-provider";
 import UsageHistorySheet from "./canvas/usage-history-sheet";
+import PromptLibraryDialog from "./canvas/prompt-library-dialog";
+import { STORAGE_KEYS } from "@/lib/storage-keys";
+import { PromptFolder } from "@/lib/prompt-library";
 import {
   ProviderId,
   CustomPayloadFormat,
@@ -180,6 +183,11 @@ export default function CanvasPlayground() {
   } = useUsageHistory();
 
   const [isHistoryOpen, setIsHistoryOpen] = useState<boolean>(false);
+  const [promptLibraryModal, setPromptLibraryModal] = useState<{
+    open: boolean;
+    nodeId: string | null;
+    promptText: string;
+  }>({ open: false, nodeId: null, promptText: "" });
 
   const [gridVisible, setGridVisible] = useState<boolean>(true);
   const [activeNode, setActiveNode] = useState<string | null>(null);
@@ -301,28 +309,71 @@ export default function CanvasPlayground() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Apply persisted preferences from /settings once on initial mount
+  // Apply persisted Chrome workspace deck or /settings defaults once on mount
   useEffect(() => {
     if (!prefsLoaded || hasAppliedPrefsRef.current) return;
-    hasAppliedPrefsRef.current = true;
 
     const frame = requestAnimationFrame(() => {
-      setSelectedApi(preferences.defaultProvider);
-      setSelectedModel(preferences.defaultModel);
-      setRunMode(preferences.defaultRunMode);
+      if (hasAppliedPrefsRef.current) return;
+      hasAppliedPrefsRef.current = true;
+      let savedDeck: {
+        productCategory?: CategoryType;
+        productName?: string;
+        productDesc?: string;
+        customFields?: CustomField[];
+        selectedApi?: ProviderId;
+        selectedModel?: string;
+        runMode?: "simulation" | "api";
+        rawImageSrc?: string;
+        envImageSrc?: string;
+        customUploadedImage?: string | null;
+        nodePrompts?: Record<string, { systemPrompt?: string; customPrompt?: string }>;
+      } | null = null;
+
+      try {
+        const rawDeck = localStorage.getItem(STORAGE_KEYS.WORKSPACE_DECK);
+        if (rawDeck) {
+          savedDeck = JSON.parse(rawDeck);
+        }
+      } catch (e) {
+        console.error("Failed to parse saved workspace deck:", e);
+      }
+
+      setSelectedApi(savedDeck?.selectedApi || preferences.defaultProvider);
+      setSelectedModel(savedDeck?.selectedModel || preferences.defaultModel);
+      setRunMode(savedDeck?.runMode || preferences.defaultRunMode);
       setGridVisible(preferences.defaultGridVisible);
       if (window.innerWidth >= 1280) {
         setIsSidebarOpen(preferences.defaultSidebarOpen);
       }
-      if (preferences.defaultCustomFields.length > 0) {
+      if (savedDeck?.customFields && savedDeck.customFields.length > 0) {
+        setCustomFields(savedDeck.customFields);
+      } else if (preferences.defaultCustomFields.length > 0) {
         setCustomFields(preferences.defaultCustomFields);
       }
 
-      const cat = preferences.defaultCategory;
+      const cat = savedDeck?.productCategory || preferences.defaultCategory;
       setProductCategory(cat);
       const matchingPreset = CATALOG_PRESETS.find((p) => p.category === cat);
-      const presetName = matchingPreset?.name || CATALOG_PRESETS[0].name;
-      if (matchingPreset) {
+      const presetName =
+        savedDeck?.productName ||
+        matchingPreset?.name ||
+        CATALOG_PRESETS[0].name;
+      if (savedDeck?.productName) {
+        setProductName(savedDeck.productName);
+        setProductDesc(
+          savedDeck.productDesc ?? matchingPreset?.description ?? ""
+        );
+        if (savedDeck.customUploadedImage) {
+          setCustomUploadedImage(savedDeck.customUploadedImage);
+          setRawImageSrc(savedDeck.customUploadedImage);
+        } else if (savedDeck.rawImageSrc) {
+          setRawImageSrc(savedDeck.rawImageSrc);
+        }
+        if (savedDeck.envImageSrc) {
+          setEnvImageSrc(savedDeck.envImageSrc);
+        }
+      } else if (matchingPreset) {
         setProductName(matchingPreset.name);
         setProductDesc(matchingPreset.description);
         setRawImageSrc(matchingPreset.rawImage);
@@ -332,9 +383,7 @@ export default function CanvasPlayground() {
       const catPreset = CATEGORY_PRESETS[cat];
       const effectiveSystemPrompt = getEffectiveSystemPrompt(cat);
 
-      const savedDirs = localStorage.getItem(
-        "gemini_playground_prompt_directories"
-      );
+      const savedDirs = localStorage.getItem(STORAGE_KEYS.PROMPT_DIRECTORIES);
       let parsedDirs: Record<string, Array<string | PromptPreset>> = {};
       if (savedDirs) {
         try {
@@ -349,22 +398,25 @@ export default function CanvasPlayground() {
 
       setNodes((prev) =>
         prev.map((node) => {
+          const restoredPrompts = savedDeck?.nodePrompts?.[node.id];
           if (node.id === "settings") {
+            const sys = restoredPrompts?.systemPrompt || effectiveSystemPrompt;
             return {
               ...node,
-              systemPrompt: effectiveSystemPrompt,
-              customPrompt: effectiveSystemPrompt,
+              systemPrompt: sys,
+              customPrompt: restoredPrompts?.customPrompt || sys,
             };
           }
           if (node.id === "input") {
+            const sys = restoredPrompts?.systemPrompt || catPreset.inputSystemPrompt;
             return {
               ...node,
-              systemPrompt: catPreset.inputSystemPrompt,
-              customPrompt: catPreset.inputSystemPrompt,
+              systemPrompt: sys,
+              customPrompt: restoredPrompts?.customPrompt || sys,
             };
           }
           if (node.type === "output") {
-            const promptForNode =
+            const defaultPrompt =
               node.id === "out-transparent"
                 ? catPreset.transparentPrompt
                 : node.id === "out-white"
@@ -372,6 +424,8 @@ export default function CanvasPlayground() {
                 : node.id === "out-overlay"
                 ? catPreset.overlayPrompt
                 : catPreset.envPrompt;
+
+            const promptForNode = restoredPrompts?.customPrompt || defaultPrompt;
 
             if (parsedDirs[node.id]) {
               const formattedList: PromptPreset[] = parsedDirs[node.id].map(
@@ -440,10 +494,87 @@ export default function CanvasPlayground() {
     nodes,
   ]);
 
+  // Persist full Chrome workspace deck automatically (no auth required)
+  useEffect(() => {
+    if (!prefsLoaded || !hasAppliedPrefsRef.current) return;
+    try {
+      const nodePrompts: Record<
+        string,
+        { systemPrompt: string; customPrompt: string }
+      > = {};
+      nodes.forEach((n) => {
+        nodePrompts[n.id] = {
+          systemPrompt: n.systemPrompt,
+          customPrompt: n.customPrompt,
+        };
+      });
+
+      const safeCustomUpload =
+        customUploadedImage && customUploadedImage.length < 400_000
+          ? customUploadedImage
+          : null;
+
+      localStorage.setItem(
+        STORAGE_KEYS.WORKSPACE_DECK,
+        JSON.stringify({
+          productCategory,
+          productName,
+          productDesc,
+          customFields,
+          selectedApi,
+          selectedModel,
+          runMode,
+          rawImageSrc: rawImageSrc.startsWith("data:") ? "" : rawImageSrc,
+          envImageSrc,
+          customUploadedImage: safeCustomUpload,
+          nodePrompts,
+        })
+      );
+    } catch (e) {
+      console.error("Failed to persist workspace deck to Chrome storage:", e);
+    }
+  }, [
+    prefsLoaded,
+    productCategory,
+    productName,
+    productDesc,
+    customFields,
+    selectedApi,
+    selectedModel,
+    runMode,
+    rawImageSrc,
+    envImageSrc,
+    customUploadedImage,
+    nodes,
+  ]);
+
   const handleSelectedApiChange = useCallback((api: ProviderId) => {
     setSelectedApi(api);
     setSelectedModel(getDefaultModelForProvider(api));
   }, []);
+
+  const handleOpenPromptLibrary = useCallback(
+    (nodeId: string, promptText: string) => {
+      setPromptLibraryModal({ open: true, nodeId, promptText });
+    },
+    []
+  );
+
+  const handleApplyLibraryPrompt = useCallback(
+    (targetNodeId: string, promptText: string, title: string) => {
+      setNodes((prev) =>
+        prev.map((n) => {
+          if (n.id !== targetNodeId) return n;
+          if (n.id === "settings") {
+            return { ...n, systemPrompt: promptText, customPrompt: promptText };
+          }
+          return { ...n, customPrompt: promptText };
+        })
+      );
+      showToast(`Applied "${title}" to ${targetNodeId}.`);
+    },
+    [showToast]
+  );
 
   const saveDirectoriesToLocalStorage = (updatedNodes: Node[]) => {
     if (typeof window !== "undefined") {
@@ -454,7 +585,7 @@ export default function CanvasPlayground() {
         }
       });
       localStorage.setItem(
-        "gemini_playground_prompt_directories",
+        STORAGE_KEYS.PROMPT_DIRECTORIES,
         JSON.stringify(dirs)
       );
     }
@@ -1373,6 +1504,7 @@ export default function CanvasPlayground() {
                       );
                     }}
                     onCopyPrompt={handleCopyPrompt}
+                    onOpenPromptLibrary={handleOpenPromptLibrary}
                     onGenerateNode={simulateGenerateNode}
                     onDownload={(_url, suffix) => {
                       if (suffix === "transparent")
@@ -1473,6 +1605,7 @@ export default function CanvasPlayground() {
                     onSelectPromptFromDirectory={
                       handleSelectPromptFromDirectory
                     }
+                    onOpenPromptLibrary={handleOpenPromptLibrary}
                     onGenerateNode={simulateGenerateNode}
                     onDownload1to1={handleDownload1to1}
                   />
@@ -1513,6 +1646,18 @@ export default function CanvasPlayground() {
           onOpenChange={setIsHistoryOpen}
           cloudflareAccountId={preferences.cloudflareAccountId}
           cloudflareApiKey={getProviderApiKey("cloudflare")}
+        />
+
+        <PromptLibraryDialog
+          open={promptLibraryModal.open}
+          onOpenChange={(open) =>
+            setPromptLibraryModal((prev) => ({ ...prev, open }))
+          }
+          activeNodeId={promptLibraryModal.nodeId}
+          activePromptText={promptLibraryModal.promptText}
+          defaultFolder={productCategory as PromptFolder}
+          onApplyPrompt={handleApplyLibraryPrompt}
+          onNotify={showToast}
         />
       </div>
     </TooltipProvider>

@@ -13,6 +13,7 @@ import {
   CustomPayloadFormat,
   getDefaultModelForProvider,
 } from "@/lib/ai-providers";
+import { STORAGE_KEYS } from "@/lib/storage-keys";
 
 export interface StudioPreferences {
   defaultProvider: ProviderId;
@@ -61,10 +62,10 @@ export const DEFAULT_PREFERENCES: StudioPreferences = {
   customCategorySystemPrompts: {},
 };
 
-const PREFS_STORAGE_KEY = "catalog_canvas_preferences_v1";
-export const API_KEY_STORAGE_KEY = "gemini_playground_api_key";
-export const PROVIDER_KEYS_STORAGE_KEY = "workbench_provider_api_keys_v1";
-export const PROMPT_DIRS_STORAGE_KEY = "gemini_playground_prompt_directories";
+const PREFS_STORAGE_KEY = STORAGE_KEYS.PREFERENCES;
+export const API_KEY_STORAGE_KEY = STORAGE_KEYS.LEGACY_API_KEY;
+export const PROVIDER_KEYS_STORAGE_KEY = STORAGE_KEYS.PROVIDER_KEYS;
+export const PROMPT_DIRS_STORAGE_KEY = STORAGE_KEYS.PROMPT_DIRECTORIES;
 
 type ProviderKeyMap = Partial<Record<ProviderId, string>>;
 

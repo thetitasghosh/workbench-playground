@@ -9,6 +9,7 @@ import {
   RefreshCw,
   Download,
   AlertCircle,
+  FolderOpen,
 } from "lucide-react";
 import { ProviderId, CustomPayloadFormat } from "@/lib/ai-providers";
 import ProviderConfigFields from "./provider-config-fields";
@@ -68,6 +69,7 @@ interface InspectorSidebarProps {
   onSavePromptPreset: (nodeId: string, name: string) => void;
   onDeletePromptPreset: (nodeId: string, presetId: string) => void;
   onSelectPromptFromDirectory: (nodeId: string, preset: PromptPreset) => void;
+  onOpenPromptLibrary?: (nodeId: string, promptText: string) => void;
   onGenerateNode: (nodeId: string) => void;
   onDownload1to1: (
     type: "transparent" | "white" | "overlay" | "environment"
@@ -118,6 +120,7 @@ export default function InspectorSidebar({
   onSavePromptPreset,
   onDeletePromptPreset,
   onSelectPromptFromDirectory,
+  onOpenPromptLibrary,
   onGenerateNode,
   onDownload1to1,
 }: InspectorSidebarProps) {
@@ -212,9 +215,26 @@ export default function InspectorSidebar({
                   <Separator />
 
                   <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="inspector-system-prompt">
-                      System prompt directive
-                    </Label>
+                    <div className="flex items-center justify-between gap-2">
+                      <Label htmlFor="inspector-system-prompt">
+                        System prompt directive
+                      </Label>
+                      {onOpenPromptLibrary && (
+                        <Button
+                          variant="ghost"
+                          size="xs"
+                          onClick={() =>
+                            onOpenPromptLibrary(
+                              selectedNode.id,
+                              selectedNode.systemPrompt
+                            )
+                          }
+                        >
+                          <FolderOpen className="size-3.5" aria-hidden="true" />
+                          Library
+                        </Button>
+                      )}
+                    </div>
                     <Textarea
                       id="inspector-system-prompt"
                       value={selectedNode.systemPrompt}
@@ -346,9 +366,26 @@ export default function InspectorSidebar({
                     </Alert>
                   )}
                   <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="inspector-output-prompt">
-                      Image generation prompt
-                    </Label>
+                    <div className="flex items-center justify-between gap-2">
+                      <Label htmlFor="inspector-output-prompt">
+                        Image generation prompt
+                      </Label>
+                      {onOpenPromptLibrary && (
+                        <Button
+                          variant="ghost"
+                          size="xs"
+                          onClick={() =>
+                            onOpenPromptLibrary(
+                              selectedNode.id,
+                              selectedNode.customPrompt
+                            )
+                          }
+                        >
+                          <FolderOpen className="size-3.5" aria-hidden="true" />
+                          Library
+                        </Button>
+                      )}
+                    </div>
                     <Textarea
                       id="inspector-output-prompt"
                       value={selectedNode.customPrompt}

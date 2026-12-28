@@ -36,6 +36,7 @@ import {
   PROMPT_DIRS_STORAGE_KEY,
 } from "@/components/providers/preferences-provider";
 import { useUsageHistory } from "@/components/providers/usage-history-provider";
+import { usePromptLibrary } from "@/components/providers/prompt-library-provider";
 import { CategoryType, CATEGORY_PRESETS } from "@/components/canvas/types";
 import ThemeToggle from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -115,6 +116,7 @@ export default function SettingsView() {
   } = usePreferences();
 
   const { todayRequests, totalRequests, clearHistory } = useUsageHistory();
+  const { prompts: libraryPrompts, resetPromptLibrary } = usePromptLibrary();
 
   const [activeSection, setActiveSection] = useState<SectionId>("appearance");
   const [promptCategory, setPromptCategory] =
@@ -199,7 +201,7 @@ export default function SettingsView() {
       <header className="sticky top-0 z-30 flex min-h-16 w-full items-center justify-between gap-3 border-b border-rule bg-paper-2 px-4 sm:px-6">
         <div className="flex items-center gap-3">
           <Link
-            href="/"
+            href="/workbench"
             className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-pill)] border border-rule-2 bg-paper-3 px-3 text-xs font-medium text-ink transition-colors hover:border-ink-muted hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [@media(pointer:coarse)]:min-h-11"
           >
             <ArrowLeft className="size-3.5" aria-hidden="true" />
@@ -970,6 +972,19 @@ export default function SettingsView() {
                 </div>
 
                 <div className="flex flex-wrap gap-2.5">
+                  <Badge variant="secondary" className="measured px-3 py-1.5">
+                    Prompt Library: {libraryPrompts.length} saved
+                  </Badge>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      resetPromptLibrary();
+                      notify("Reset Prompt Library to default templates.");
+                    }}
+                  >
+                    <RotateCcw className="size-4" aria-hidden="true" />
+                    Reset prompt library
+                  </Button>
                   {totalRequests > 0 && (
                     <Button
                       variant="outline"

@@ -60,22 +60,25 @@ function SelectTrigger({
 function SelectContent({
   className,
   children,
-  sideOffset = 6,
+  sideOffset = 4,
   align = "start",
+  side = "bottom",
   ...props
 }: SelectPrimitive.Popup.Props &
-  Pick<SelectPrimitive.Positioner.Props, "sideOffset" | "align">) {
+  Pick<SelectPrimitive.Positioner.Props, "sideOffset" | "align" | "side">) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
         sideOffset={sideOffset}
         align={align}
+        side={side}
+        alignItemWithTrigger={false}
         className="z-50"
       >
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            "relative z-50 max-h-72 min-w-[var(--anchor-width)] overflow-y-auto rounded-[var(--radius-card)] border border-rule-2 bg-paper-2 p-1 text-ink shadow-md outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            "relative z-50 max-h-72 min-w-[var(--anchor-width)] max-w-[min(22rem,90vw)] overflow-y-auto rounded-[var(--radius-card)] border border-rule-2 bg-paper-2 p-1 text-ink shadow-md outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
             className
           )}
           {...props}

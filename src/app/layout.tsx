@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { baseMetadata } from "@/lib/site-metadata";
+import { STORAGE_KEYS } from "@/lib/storage-keys";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { PreferencesProvider } from "@/components/providers/preferences-provider";
 import { UsageHistoryProvider } from "@/components/providers/usage-history-provider";
+import { PromptLibraryProvider } from "@/components/providers/prompt-library-provider";
 
-export const metadata: Metadata = {
-  title: "Workbench",
-  description: "Multi-node AI product photography and 1:1 catalog asset workbench.",
-};
+export const metadata: Metadata = baseMetadata;
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -18,7 +18,7 @@ export const viewport: Viewport = {
 const themeInitScript = `
 (function() {
   try {
-    var stored = localStorage.getItem('catalog_canvas_theme') || 'system';
+    var stored = localStorage.getItem('${STORAGE_KEYS.THEME}') || 'system';
     var isDark = stored === 'dark' || (stored === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.classList.toggle('dark', isDark);
   } catch (e) {}
@@ -50,7 +50,9 @@ export default function RootLayout({
       <body className="min-h-dvh flex flex-col font-sans bg-paper text-ink">
         <ThemeProvider>
           <PreferencesProvider>
-            <UsageHistoryProvider>{children}</UsageHistoryProvider>
+            <PromptLibraryProvider>
+              <UsageHistoryProvider>{children}</UsageHistoryProvider>
+            </PromptLibraryProvider>
           </PreferencesProvider>
         </ThemeProvider>
       </body>

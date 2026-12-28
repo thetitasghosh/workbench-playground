@@ -41,28 +41,26 @@ export function useCanvasViewport({
   const zoomAtCenter = useCallback(
     (factor: number) => {
       const el = canvasRef.current;
+      const nextZoom = clampZoom(zoom * factor);
       if (!el) {
-        setZoom((z) => clampZoom(z * factor));
+        setZoom(nextZoom);
         return;
       }
       const rect = el.getBoundingClientRect();
       const cx = rect.width / 2;
       const cy = rect.height / 2;
 
-      setZoom((prevZoom) => {
-        const nextZoom = clampZoom(prevZoom * factor);
-        setPan((prevPan) => {
-          const canvasX = (cx - prevPan.x) / prevZoom;
-          const canvasY = (cy - prevPan.y) / prevZoom;
-          return {
-            x: cx - canvasX * nextZoom,
-            y: cy - canvasY * nextZoom,
-          };
-        });
-        return nextZoom;
+      setZoom(nextZoom);
+      setPan((prevPan) => {
+        const canvasX = (cx - prevPan.x) / zoom;
+        const canvasY = (cy - prevPan.y) / zoom;
+        return {
+          x: cx - canvasX * nextZoom,
+          y: cy - canvasY * nextZoom,
+        };
       });
     },
-    [clampZoom]
+    [clampZoom, zoom]
   );
 
   const zoomIn = useCallback(() => zoomAtCenter(1.15), [zoomAtCenter]);
